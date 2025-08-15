@@ -1,0 +1,67 @@
+
+ 
+version: '3.8'
+ 
+services:
+  backend:
+    build:
+      context: "./backend/Clean Architecteur"
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      PG_HOST: db
+      PG_DATABASE: product
+      PG_USERNAME: postgres
+      PG_PASSWORD: 123456
+    networks:
+      - app-network
+ 
+  frontend:
+    build:
+      context: "./frontend/gestion-produit"
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    depends_on:
+    
+      - backend
+    networks:
+      - app-network
+ 
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: product
+    ports:
+      - "5435:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+ 
+  pgadmin:
+    image: dpage/pgadmin4:7
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: yassine@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - app-network
+ 
+volumes:
+  db-data:
+ 
+networks:
+  app-network:
+    driver: bridge
+ 
